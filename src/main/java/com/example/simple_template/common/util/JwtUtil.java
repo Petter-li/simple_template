@@ -1,6 +1,7 @@
 package com.example.simple_template.common.util;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -50,6 +51,9 @@ public class JwtUtil {
                     .build()
                     .parseClaimsJws(token)
                     .getBody();
+        } catch (ExpiredJwtException e) {
+            // 过期但仍可信：把claims 交回给上层，由过滤器判断是否续期
+            return e.getClaims();
         } catch (Exception e) {
             return null;
         }

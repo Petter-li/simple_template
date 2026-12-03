@@ -41,7 +41,7 @@ public class UserController {
     private int msgExpire;
 
     private void saveCacheToken(String token, Long userId) {
-        redisTemplate.opsForValue().set(token, userId + "", msgExpire, TimeUnit.DAYS);
+        redisTemplate.opsForValue().set("token:" + token, userId + "", msgExpire, TimeUnit.DAYS);
     }
 
     // @PostMapping：只处理 POST 请求，等价于 @RequestMapping(value="/loginWithTel", method=POST)

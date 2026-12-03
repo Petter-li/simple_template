@@ -29,10 +29,14 @@
         SELECT * FROM tp_user WHERE tel = #{tel} AND status = 1
     </select>
     <select id="searchUserPermissions" parameterType="Long" resultType="String">
-        SELECT DISTINCT p.permission_name
-        FROM tp_user u
-                 JOIN tp_role r on JSON_CONTAINS(u.role, CAST(r.id AS CHAR))
-                 JOIN tp_permission p on JSON_CONTAINS(r.permissions, CAST(p.action_id AS CHAR))
-        WHERE u.id=#{userId} AND u.status = 1;
-    </select>
+    SELECT DISTINCT p.permission_name
+    FROM tp_user u
+             LEFT JOIN tp_role r ON JSON_CONTAINS(u.role, CAST(r.id AS CHAR))
+             JOIN tp_permission p
+                  ON (u.root = 1 OR JSON_CONTAINS(r.permissions, CAST(p.id AS CHAR)))
+    WHERE u.id = #{userId}
+      AND u.status = 1
+    ORDER BY p.id
+</select>
+
 </mapper>
