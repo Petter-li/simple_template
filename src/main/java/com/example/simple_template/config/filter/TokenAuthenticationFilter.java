@@ -28,17 +28,24 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+// @Component：注册为 Spring Bean，才能被 SecurityConfig 通过构造器注入
 @Component
+// @RequiredArgsConstructor：Lombok 注解，为所有 final / @NonNull 字段生成构造方法，
+// Spring 通过这个构造器完成依赖注入（无需再写 @Autowired）
 @RequiredArgsConstructor
+// @Scope("prototype")：Bean 作用域，prototype 表示每次获取都新建一个实例（默认是 singleton 单例）；
+// 过滤器每次请求都要用，写 prototype 意义不大，通常直接用默认单例即可
 @Scope("prototype")
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
     private final RedisTemplate<String, String> redisTemplate;
 
+    // @Value：从配置文件读取 token 续期缓存天数
     @Value("${template.jwt.cacheExpire}")
     private int cacheExpire;
 
+    // @Autowired：字段注入（与上面的构造器注入混用；同一类两种方式混用容易掩盖依赖问题，建议统一为构造器注入）
     @Autowired
     private TpUserServiceImpl tpUserService;
 

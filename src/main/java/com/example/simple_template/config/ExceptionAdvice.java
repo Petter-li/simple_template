@@ -14,13 +14,21 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 //@RestControllerAdvice注解是Spring MVC和Spring Boot应用程序中用于定义全局异常处理类的注解，它是@ControllerAdvice注解的特殊版本，用于RESTful风格的应用程序。
 //@RestControllerAdvice可以捕获整个应用程序中抛出的异常，并对它们进行处理。这样可以实现在整个应用程序范围内统一处理异常的目标；
+// @Slf4j：Lombok 注解，自动生成日志对象 log（等价于 private static final Logger log = LoggerFactory.getLogger(本类.class)），
+// 之后可直接写 log.error(...)/log.info(...)
 @Slf4j
+// @RestControllerAdvice：全局异常/全局数据处理类，= @ControllerAdvice + @ResponseBody，
+// 作用范围内（默认整个应用）抛出的异常都会被这里的方法接住
 @RestControllerAdvice
 public class ExceptionAdvice {
 
-    @ResponseBody
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    // @ExceptionHandler：声明该方法处理哪类异常，value 写 Exception.class 表示兜底处理所有未被更具体 handler 捕获的异常
     @ExceptionHandler(Exception.class)
+    // @ResponseStatus：强制把 HTTP 响应状态码设为指定值，
+    // 注意：这里统一设成了 500，所以即使内部按 401/403 返回业务码，HTTP 层仍是 500
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    // @ResponseBody：把返回的 R 对象序列化为 JSON 写入响应体（类上已有 @RestControllerAdvice，此处属于冗余写法）
+    @ResponseBody
     public R exceptionhandler(Exception e) {
         log.error("执行异常", e);
         // 后端自定义的数据校验异常

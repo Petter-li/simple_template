@@ -9,9 +9,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Random;
 
 
+// @Component：把本类注册为 Spring Bean，交给 IOC 容器管理
 @Component
 public class Methods {
 
+    // @Autowired：按类型从 IOC 容器中查找 JwtUtil 并注入到该字段（字段注入；
+    // 更推荐构造器注入，例如配合 @RequiredArgsConstructor 使用 final 字段）
     @Autowired
     private JwtUtil jwtUtil;
 

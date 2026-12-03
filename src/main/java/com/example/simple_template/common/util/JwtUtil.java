@@ -11,14 +11,20 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
+// @Component：注册为 Spring Bean，供 TokenAuthenticationFilter、UserController、Methods 等注入使用
 @Component
 public class JwtUtil {
 
     private SecretKey secretKey;
 
+    // @Value：读取配置文件（application-dev.yml）中的值注入到字段，
+    // ${} 为占位符写法，冒号后可以给默认值，如 @Value("${template.jwt.expire:7}")；
+    // 读取失败且无默认值时，启动会直接报错
     @Value("${template.jwt.expire}")
     private long expire;
 
+    // @PostConstruct：JVM 自带的生命周期注解，Bean 完成属性注入后自动调用一次，
+    // 这里用来在启动时生成 JWT 签名密钥（注意：密钥每次重启都会变，旧 token 因此失效）
     @PostConstruct
     public void init() {
         this.secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS512);

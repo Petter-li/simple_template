@@ -16,11 +16,16 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+// @RestController：= @Controller + @ResponseBody，该类是处理 HTTP 请求的控制器，
+// 且方法返回值直接序列化为 JSON 写入响应体（不再走视图解析）
 @RestController
+// @RequestMapping：类级别的路径前缀，下面所有接口都会拼在 /user 之后（完整路径还要加 context-path：/property-api/user/...）
 @RequestMapping("/user")
+// @Tag：Swagger/OpenAPI 注解（Knife4j 使用），给接口文档中的一组接口命名和加描述
 @Tag(name = "UserController", description = "用户模块接口")
 public class UserController {
 
+    // @Autowired：由 Spring 按类型注入 Service 实现类（字段注入写法）
     @Autowired
     private TpUserService tpUserService;
 
@@ -31,7 +36,7 @@ public class UserController {
     private JwtUtil jwtUtil;
 
     // 过期时间
-    // 此注解为值注入
+    // @Value：把配置项 project.login.expire 的值注入到字段（yml 中的单位为天，代码里按 TimeUnit.DAYS 使用）
     @Value("${project.login.expire}")
     private int msgExpire;
 
@@ -39,7 +44,10 @@ public class UserController {
         redisTemplate.opsForValue().set(token, userId + "", msgExpire, TimeUnit.DAYS);
     }
 
+    // @PostMapping：只处理 POST 请求，等价于 @RequestMapping(value="/loginWithTel", method=POST)
     @PostMapping("/loginWithTel")
+    // @Valid：触发对 LoginWithTelForm 字段上的校验注解（@NotBlank/@Pattern），校验失败抛 MethodArgumentNotValidException
+    // @RequestBody：读取请求体中的 JSON 并存到参数对象上（要求 Content-Type: application/json）
     public R loginWithTelApi(@Valid @RequestBody LoginWithTelForm form) {
         Long userId = tpUserService.loginByTel(form).getId();
         String token = jwtUtil.createToken(userId);
@@ -48,8 +56,13 @@ public class UserController {
         return R.ok().put("token", token).put("permission", permissionSet);
     }
 
+    // @GetMapping：只处理 GET 请求
     @GetMapping("/sendCaptcha")
+    // @Operation：Swagger/OpenAPI 注解，描述接口的说明（summary 是标题、description 是详情）
     @Operation(description = "发送验证码")
+    // @RequestParam：把 URL 查询参数 tel（?tel=xxx）绑定到方法参数
+    // @NotBlank：参数校验注解，空串/空白/null 时报错并返回 message 内容
+    //   （注意：方法参数校验需要类上标注 @Validated 才会生效，否则该注解不会触发）
     public R sendCaptchaApi(@NotBlank(message = "请传入手机号") @RequestParam String tel) {
         tpUserService.makeCaptcha(tel);
         return new R().put("data", true);

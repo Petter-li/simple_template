@@ -20,10 +20,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+// @Service：语义化的 @Component，表示这是业务层实现类，由 Spring 扫描并注册为 Bean，
+// 控制器里 @Autowired TpUserService 时注入的就是它
 @Service
+// @Slf4j：Lombok 注解，生成 log 日志对象，可直接 log.info(...)
 @Slf4j
 public class TpUserServiceImpl implements TpUserService {
 
+    // @Autowired：按类型注入 MyBatis 生成的 Mapper 代理对象
     @Autowired
     private TpUserDao tpUserDao;
 
@@ -34,7 +38,7 @@ public class TpUserServiceImpl implements TpUserService {
     private Methods methods;
 
     // 过期时间
-    // 此注解为值注入
+    // @Value：读取配置项 project.login.expire（此注解为值注入，读取失败会导致启动报错）
     @Value("${project.login.expire}")
     private int msgExpire;
 
