@@ -52,7 +52,9 @@ public class SecurityConfig {
                         .anyRequest().authenticated() // All other requests require authentication
                 )
                 .exceptionHandling(ex -> ex
+                        // 拦截用户认证失败
                         .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        // 拦截权限不够
                         .accessDeniedHandler(restAccessDeniedHandler))
                 .addFilterBefore(tokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class); // Add our
                                                                                                          // custom token

@@ -42,42 +42,32 @@ public class TpUserServiceImpl implements TpUserService {
     @Value("${project.login.expire}")
     private int msgExpire;
 
+    @Value("${project.login.rootCaptcha}")
+    private String rootCaptcha;
+
     private Long registerUser(RegisterForm form) {
-        UserSourceEnum userSource = form.getUserSource();
-        if(Objects.equals(UserSourceEnum.TEL, userSource)) {
-            HashMap<String, Object> user = new HashMap();
-            user.put("name", "尊贵用户");
-            user.put("tel", form.getTel());
-            user.put("role","[1]");
-            user.put("root",false);
-            user.put("status",1);
-            tpUserDao.insert(user);
-            BigInteger bigId = (BigInteger) user.get("id");
-            return bigId.longValue();
-        }else if(userSource == UserSourceEnum.WX) {
-            // TODO 待对接微信
-        }
-        return 0L;
+        HashMap<String, Object> user = new HashMap<String, Object>();
+        boolean isRoot = rootCaptcha.equals(form.getCaptcha());
+        user.put("name", form.getName());
+        user.put("tel", form.getTel());
+        user.put("password", form.getPassword());
+        user.put("role", isRoot ? "[1]" : "[]");
+        user.put("root", isRoot);
+        user.put("status", 1);
+        tpUserDao.insert(user);
+        BigInteger bigId = (BigInteger) user.get("id");
+        return bigId.longValue();
     }
 
     @Override
     public TpUser loginByTel(LoginWithTelForm form) {
         String tel = form.getTel();
         TpUser user = tpUserDao.selectByTel(tel);
-        String captcha = form.getCaptcha();
-        String redisCaptcha = redisTemplate.opsForValue().get(form.getTel());
-        if(redisCaptcha == null || !captcha.equals(redisCaptcha)) {
-            throw new OwnException("验证码错误，请确认");
+        String password = form.getPassword();
+        if (null == user || !Objects.equals(password, user.getPassword())) {
+            throw new OwnException("密码或手机错误");
         }
-        RegisterForm registerForm = new RegisterForm();
-        registerForm.setTel(tel);
-        registerForm.setUserSource(UserSourceEnum.TEL);
-        if(user == null) {
-            Long userId = this.registerUser(registerForm);
-            return tpUserDao.select(userId);
-        }else {
-            return user;
-        }
+        return user;
     }
 
     @Override
@@ -98,22 +88,22 @@ public class TpUserServiceImpl implements TpUserService {
     @Override
     public String makeCaptcha(String tel) {
         // redis中没有该tel，说明可以发送
-        if(!redisTemplate.hasKey(tel)) {
+        if (!redisTemplate.hasKey(tel)) {
             // String captcha = methods.getRandomIntString(6);
             String captcha = "123456";
             redisTemplate.opsForValue().set(tel, captcha, msgExpire, TimeUnit.MINUTES);
             try {
-                //TODO 接入短信服务
-            }catch (Exception exception) {
+                // TODO 接入短信服务
+            } catch (Exception exception) {
                 // 发送失败后如果已写入email,则删除不然下次发送会等5分钟
-                if(redisTemplate.hasKey(tel)) {
+                if (redisTemplate.hasKey(tel)) {
                     redisTemplate.delete(tel);
                 }
                 throw new OwnException("邮件发送失败");
             }
             return captcha;
 
-        }else {
+        } else {
             throw new OwnException("您的邮件已发送，请查看邮箱");
         }
     }

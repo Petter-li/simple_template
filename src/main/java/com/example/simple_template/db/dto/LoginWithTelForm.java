@@ -15,7 +15,7 @@ public class LoginWithTelForm {
     @Pattern(regexp = "^1(3|4|5|6|7|8|9)\\d{9}$", message = "电话格式不正确")
     private String tel;
 
-    @NotBlank(message = "验证码不可为空")
-    @Pattern(regexp = "^[0-9]{6}$", message = "验证码必须是6位数字")
-    private String captcha;
+    @NotBlank(message = "密码不可为空")
+    @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-zA-Z])[a-zA-Z0-9]{8}$", message = "密码由8位数字和字母组成")
+    private String password;
 }

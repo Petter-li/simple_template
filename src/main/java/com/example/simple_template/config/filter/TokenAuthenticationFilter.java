@@ -51,8 +51,9 @@ import java.util.concurrent.TimeUnit;
 // Spring 通过这个构造器完成依赖注入（无需再写 @Autowired）
 @RequiredArgsConstructor
 // @Scope("prototype")：Bean 作用域，prototype 表示每次获取都新建一个实例（默认是 singleton 单例）；
-// 过滤器每次请求都要用，写 prototype 意义不大，通常直接用默认单例即可
-@Scope("prototype")
+// OncePerRequestFilter本身在设计上是无状态的,只要类里有没有“每请求可变状态”， 过滤器每次请求都要用，写 prototype
+// 意义不大，通常直接用默认单例即可
+// @Scope("prototype")
 public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
@@ -79,7 +80,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         token = token.substring(7);
         Claims claims = jwtUtil.getClaimByToken(token);
         if (claims == null) {
-            // 这里是不带token，放行后由SecurityConfig的exceptionHandling的accessDeniedHandler处理
+            // 这里token无效，放行后由SecurityConfig的exceptionHandling的authenticationEntryPoint处理
             chain.doFilter(request, response);
             return;
         }
@@ -98,10 +99,17 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                 // Add new token to response header
                 response.setHeader("Authorization", "Bearer " + newToken);
                 // Authenticate user for this request
+                // 只有执行这个才说明token是有效的，用户才被认证了
                 authenticateUser(userId);
+            } else {
+                // 这里token
+                // 过期，而且没有续期，还是放行后由SecurityConfig的exceptionHandling的authenticationEntryPoint处理
+                chain.doFilter(request, response);
+                return;
             }
         } else {
             // Token is valid, authenticate user
+            // 只有执行这个才说明token是有效的，用户才被认证了
             authenticateUser(userId);
         }
 

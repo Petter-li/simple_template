@@ -5,6 +5,8 @@ import com.example.simple_template.db.dto.TestSayHello;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -15,9 +17,8 @@ import org.springframework.web.bind.annotation.*;
 // @RequestMapping：接口路径前缀 /test，实际访问路径为 /property-api/test/...
 @RequestMapping("/test")
 // @Tag：Swagger/OpenAPI 注解，用于接口文档分组（name 唯一标识，description 是展示的描述）
-@Tag(name = "testController", description = "测试web接口")
+@Tag(name = "测试接口", description = "测试web接口")
 public class testController {
-
 
     // @PostMapping：限定 POST 请求，路径为 /test/sayHello
     @PostMapping("/sayHello")
@@ -27,6 +28,13 @@ public class testController {
     // @RequestBody：把请求体 JSON 反序列化为 TestSayHello 对象
     public R sayHello(@Valid @RequestBody TestSayHello form) {
         return R.ok().put("message", "Hello," + form.getName());
+    }
+
+    @GetMapping("/checkAuthority")
+    @Operation(summary = "测试权限")
+    @PreAuthorize("hasAuthority('WORKFLOW:APPROVAL')")
+    public R checkAuthority() {
+        return R.ok().put("message", "You have the authority");
     }
 
 }

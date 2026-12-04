@@ -3,8 +3,7 @@ package com.example.simple_template.db.dao;
 import com.example.simple_template.db.entity.TpUser;
 import org.apache.ibatis.annotations.Mapper;
 
-import java.util.HashMap;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 // @Mapper：MyBatis 注解，标记这是 Mapper 接口，启动时由 MyBatis 生成动态代理实现；
@@ -13,7 +12,7 @@ import java.util.Set;
 @Mapper
 public interface TpUserDao {
 
-    public Long insert(HashMap param);
+    public Long insert(Map<String, Object> param);
 
     public TpUser select(Long id);
 
