@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;
@@ -45,12 +47,24 @@ public class TpUserServiceImpl implements TpUserService {
     @Value("${project.login.rootCaptcha}")
     private String rootCaptcha;
 
-    private Long registerUser(RegisterForm form) {
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public Long registerUser(RegisterForm form) {
+        TpUser tpUser = tpUserDao.selectByTel(form.getTel());
+        if (tpUser != null) {
+            throw new OwnException("手机号已注册");
+        }
         HashMap<String, Object> user = new HashMap<String, Object>();
+        log.info("captcha=[{}] len={}, rootCaptcha=[{}] len={}",
+                form.getCaptcha(), form.getCaptcha() == null ? -1 : form.getCaptcha().length(),
+                rootCaptcha, rootCaptcha.length());
         boolean isRoot = rootCaptcha.equals(form.getCaptcha());
+        String encodedPassword = passwordEncoder.encode(form.getPassword());
         user.put("name", form.getName());
         user.put("tel", form.getTel());
-        user.put("password", form.getPassword());
+        user.put("password", encodedPassword);
         user.put("role", isRoot ? "[1]" : "[]");
         user.put("root", isRoot);
         user.put("status", 1);
@@ -64,7 +78,7 @@ public class TpUserServiceImpl implements TpUserService {
         String tel = form.getTel();
         TpUser user = tpUserDao.selectByTel(tel);
         String password = form.getPassword();
-        if (null == user || !Objects.equals(password, user.getPassword())) {
+        if (null == user || !passwordEncoder.matches(password, user.getPassword())) {
             throw new OwnException("密码或手机错误");
         }
         return user;

@@ -18,7 +18,7 @@ public class RegisterForm {
     private String tel;
 
     @NotBlank(message = "密码不可为空")
-    @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-zA-Z])[a-zA-Z0-9]{8}$", message = "密码由8位数字和字母组成")
+    @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-zA-Z])[a-zA-Z0-9]{8,20}$", message = "密码由8-20位数字和字母组成")
     private String password;
 
     private String captcha;

@@ -1,6 +1,5 @@
 package com.example.simple_template.service;
 
-
 import com.example.simple_template.db.dto.LoginWithTelForm;
 import com.example.simple_template.db.dto.RegisterForm;
 import com.example.simple_template.db.entity.TpUser;
@@ -20,4 +19,6 @@ public interface TpUserService {
     public TpUser searchByTel(String tel);
 
     public String makeCaptcha(String tel);
+
+    public Long registerUser(RegisterForm form);
 }

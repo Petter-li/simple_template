@@ -63,4 +63,4 @@ logging:
 project:
   login:
     expire: 10
-    rootCaptcha: HEALTHY&AFFLUENT4LIFE
+    rootCaptcha: "HEALTHY-AFFLUENT-4-LIFE"

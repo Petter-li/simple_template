@@ -3,6 +3,7 @@ package com.example.simple_template.controller;
 import com.example.simple_template.common.util.JwtUtil;
 import com.example.simple_template.common.util.R;
 import com.example.simple_template.db.dto.LoginWithTelForm;
+import com.example.simple_template.db.dto.RegisterForm;
 import com.example.simple_template.service.TpUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -58,6 +59,13 @@ public class UserController {
         Set<String> permissionSet = tpUserService.searchUserPermissions(userId);
         saveCacheToken(token, userId);
         return R.ok().put("token", token).put("permission", permissionSet);
+    }
+
+    @PostMapping("/register")
+    @Operation(summary = "用户注册")
+    public R registerApi(@Valid @RequestBody RegisterForm form) {
+        tpUserService.registerUser(form);
+        return R.ok();
     }
 
     // @GetMapping：只处理 GET 请求
