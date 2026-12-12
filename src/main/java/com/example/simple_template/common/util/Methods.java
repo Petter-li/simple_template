@@ -1,13 +1,16 @@
 package com.example.simple_template.common.util;
 
 import cn.hutool.core.util.StrUtil;
+
+import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.exception.OwnException;
+import com.example.simple_template.service.TpUserService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Random;
-
 
 // @Component：把本类注册为 Spring Bean，交给 IOC 容器管理
 @Component
@@ -18,28 +21,39 @@ public class Methods {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private TpUserService tpUserService;
 
     /**
      * 根据请求中的token获取用的userId
+     * 
      * @param request
      * @return
      */
-    public Integer getUserIdByRequest(HttpServletRequest request) {
+    public Long getUserIdByRequest(HttpServletRequest request) {
         String token = request.getHeader("token");
-        if(StrUtil.isBlank(token)) {
+        if (StrUtil.isBlank(token)) {
             token = request.getParameter("token");
         }
-        int userId = jwtUtil.getUserId(token);
-        return userId;
+        return jwtUtil.getUserId(token);
+    }
+
+    /*
+     * 更具请求中的token获取用户信息
+     */
+    public TpUserVO getUserInfoByRequest(HttpServletRequest request) {
+        Long userId = this.getUserIdByRequest(request);
+        return tpUserService.searchById(userId);
     }
 
     /**
      * 随机生成字符串
+     * 
      * @param digits
      * @return
      */
     public String getRandomString(Integer digits) {
-        if(digits > 0) {
+        if (digits > 0) {
             StringBuilder sb = new StringBuilder();
             String characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
             Random random = new Random();
@@ -51,7 +65,7 @@ public class Methods {
             }
 
             return sb.toString();
-        }else {
+        } else {
             throw new OwnException("请指定字符串长度");
         }
 
@@ -59,11 +73,12 @@ public class Methods {
 
     /**
      * 随机生成数字字符串
+     * 
      * @param digits
      * @return
      */
     public String getRandomIntString(Integer digits) {
-        if(digits > 0) {
+        if (digits > 0) {
             StringBuilder sb = new StringBuilder();
             Random random = new Random();
             for (int i = 0; i < digits; i++) {
@@ -71,7 +86,7 @@ public class Methods {
                 sb.append(index);
             }
             return sb.toString();
-        }else {
+        } else {
             throw new OwnException("请指定数字长度");
         }
     }

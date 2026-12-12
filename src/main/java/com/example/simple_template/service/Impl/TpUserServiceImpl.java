@@ -5,20 +5,20 @@ import com.example.simple_template.db.dao.TpUserDao;
 import com.example.simple_template.db.dto.LoginWithTelForm;
 import com.example.simple_template.db.dto.RegisterForm;
 import com.example.simple_template.db.entity.TpUser;
-import com.example.simple_template.enumeration.UserSourceEnum;
+import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.exception.OwnException;
 import com.example.simple_template.service.TpUserService;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;
 import java.util.HashMap;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -35,9 +35,6 @@ public class TpUserServiceImpl implements TpUserService {
 
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
-
-    @Autowired
-    private Methods methods;
 
     // 过期时间
     // @Value：读取配置项 project.login.expire（此注解为值注入，读取失败会导致启动报错）
@@ -90,13 +87,19 @@ public class TpUserServiceImpl implements TpUserService {
     }
 
     @Override
-    public TpUser searchById(Long userId) {
-        return tpUserDao.select(userId);
+    public TpUserVO searchById(Long userId) {
+        TpUser tpUser = tpUserDao.select(userId);
+        TpUserVO tpUserVO = new TpUserVO();
+        BeanUtils.copyProperties(tpUser, tpUserVO);
+        return tpUserVO;
     }
 
     @Override
-    public TpUser searchByTel(String tel) {
-        return tpUserDao.selectByTel(tel);
+    public TpUserVO searchByTel(String tel) {
+        TpUser tpUser = tpUserDao.selectByTel(tel);
+        TpUserVO tpUserVO = new TpUserVO();
+        BeanUtils.copyProperties(tpUser, tpUserVO);
+        return tpUserVO;
     }
 
     @Override

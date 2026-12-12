@@ -63,11 +63,11 @@ public class JwtUtil {
         return expiration.before(new Date());
     }
 
-    public int getUserId(String token) {
+    public Long getUserId(String token) {
         Claims claims = getClaimByToken(token);
         if (claims != null) {
-            return Integer.parseInt(claims.getSubject());
+            return Long.parseLong(claims.getSubject());
         }
-        return 0;
+        return null;
     }
 }
