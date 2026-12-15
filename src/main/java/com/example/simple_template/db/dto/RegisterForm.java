@@ -1,5 +1,6 @@
 package com.example.simple_template.db.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
@@ -9,9 +10,10 @@ import lombok.Data;
 public class RegisterForm {
 
     @NotBlank(message = "用户名不可为空")
+    @Max(value = 50, message = "用户名长度不能超过50个字符")
     private String name;
 
-    // @NotBlank：字符串非 null、非空串、非纯空格（提示语文案有误，实际校验的是手机号）
+    // @NotBlank：字符串非 null、非空串、非纯空格
     @NotBlank(message = "电话不可为空")
     // @Pattern：正则校验手机号格式
     @Pattern(regexp = "^1(3|4|5|6|7|8|9)\\d{9}$", message = "电话格式不正确")

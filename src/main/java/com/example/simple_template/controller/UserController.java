@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -53,17 +55,20 @@ public class UserController {
     // MethodArgumentNotValidException
     // @RequestBody：读取请求体中的 JSON 并存到参数对象上（要求 Content-Type: application/json）
     @Operation(summary = "电话登录")
-    public R loginWithTelApi(@Valid @RequestBody LoginWithTelForm form) {
+    public R<Map<String, Object>> loginWithTelApi(@Valid @RequestBody LoginWithTelForm form) {
         Long userId = tpUserService.loginByTel(form).getId();
         String token = jwtUtil.createToken(userId);
         Set<String> permissionSet = tpUserService.searchUserPermissions(userId);
         saveCacheToken(token, userId);
-        return R.ok().put("token", token).put("permission", permissionSet);
+        Map<String, Object> data = new HashMap<>();
+        data.put("token", token);
+        data.put("permission", permissionSet);
+        return R.ok(data);
     }
 
     @PostMapping("/register")
     @Operation(summary = "用户注册")
-    public R registerApi(@Valid @RequestBody RegisterForm form) {
+    public R<Void> registerApi(@Valid @RequestBody RegisterForm form) {
         tpUserService.registerUser(form);
         return R.ok();
     }
@@ -75,8 +80,8 @@ public class UserController {
     // @RequestParam：把 URL 查询参数 tel（?tel=xxx）绑定到方法参数
     // @NotBlank：参数校验注解，空串/空白/null 时报错并返回 message 内容
     // （注意：方法参数校验需要类上标注 @Validated 才会生效，否则该注解不会触发）
-    public R sendCaptchaApi(@NotBlank(message = "请传入手机号") @RequestParam String tel) {
+    public R<Boolean> sendCaptchaApi(@NotBlank(message = "请传入手机号") @RequestParam String tel) {
         tpUserService.makeCaptcha(tel);
-        return new R().put("data", true);
+        return R.ok(true);
     }
 }

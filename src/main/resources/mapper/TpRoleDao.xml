@@ -34,9 +34,25 @@
     </set>
     WHERE id = #{id} AND is_deleted = 0
     </update>
-    <update  id="delete" parameterType="Integer">
+    <update id="delete" parameterType="Integer">
       UPDATE tp_role SET is_deleted = 1,
         role_name = CONCAT('del_', role_name, id)
        WHERE id = #{id} AND is_deleted = 0
     </update>
+    <select id="selectByArgs" parameterType="Map" resultType="TpRole">
+    SELECT * FROM tp_role WHERE is_deleted = 0
+    <if test="roleName!=null">AND role_name LIKE CONCAT('%', #{roleName}, '%')</if>
+    <if test="roleType!=null">AND role_type = #{roleType}</if>
+    <if test="remark!=null">AND remark LIKE CONCAT('%', #{remark}, '%')</if>
+    ORDER BY create_time DESC
+    <if test="limit !=null and offset !=null">
+    LIMIT #{limit} OFFSET #{offset}
+    </if>
+    </select>
+    <select id="countByArgs" parameterType="Map" resultType="int">
+    SELECT COUNT(*) FROM tp_role WHERE is_deleted = 0
+    <if test="roleName!=null">AND role_name LIKE CONCAT('%', #{roleName}, '%')</if>
+    <if test="roleType!=null">AND role_type = #{roleType}</if>
+    <if test="remark!=null">AND remark LIKE CONCAT('%', #{remark}, '%')</if>
+    </select>
 </mapper>

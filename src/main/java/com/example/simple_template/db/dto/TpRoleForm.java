@@ -24,6 +24,7 @@ public class TpRoleForm {
   private String remark;
 
   @NotNull(message = "角色类型不可为空")
+  @Schema(description = "角色类型", example = "STAFF", allowableValues = { "ROOT", "MANAGEMENT", "STAFF" })
   private UserRoleTypeEnum roleType;
 
   private int status;

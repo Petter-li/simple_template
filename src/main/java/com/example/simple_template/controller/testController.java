@@ -9,6 +9,8 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 /**
  * 
  */
@@ -26,15 +28,15 @@ public class testController {
     @Operation(summary = "最简单的测试方法")
     // @Valid：按 TestSayHello 字段上的校验注解做校验（当前该类无校验注解，相当于只占位）
     // @RequestBody：把请求体 JSON 反序列化为 TestSayHello 对象
-    public R sayHello(@Valid @RequestBody TestSayHello form) {
-        return R.ok().put("message", "Hello," + form.getName());
+    public R<Map<String, Object>> sayHello(@Valid @RequestBody TestSayHello form) {
+        return R.ok(Map.of("message", "Hello," + form.getName()));
     }
 
     @GetMapping("/checkAuthority")
     @Operation(summary = "测试权限")
     @PreAuthorize("hasAuthority('WORKFLOW:APPROVAL')")
-    public R checkAuthority() {
-        return R.ok().put("message", "You have the authority");
+    public R<Map<String, Object>> checkAuthority() {
+        return R.ok(Map.of("message", "You have the authority"));
     }
 
 }

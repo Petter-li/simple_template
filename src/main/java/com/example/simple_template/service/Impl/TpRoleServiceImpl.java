@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 
 import com.example.simple_template.db.dao.TpRoleDao;
 import com.example.simple_template.db.dto.TpRoleForm;
+import com.example.simple_template.db.dto.TpRoleSearchForm;
 import com.example.simple_template.db.entity.TpRole;
+import com.example.simple_template.db.vo.PageNationVO;
 import com.example.simple_template.exception.OwnException;
 import com.example.simple_template.service.TpRoleService;
 
@@ -95,5 +97,27 @@ public class TpRoleServiceImpl implements TpRoleService {
     } else {
       log.info(currentUser + "删除角色" + roleId + "成功");
     }
+  }
+
+  @Override
+  public PageNationVO<TpRole> searchRoleList(TpRoleSearchForm form) {
+    Map<String, Object> param = new HashMap<>();
+    param.put("roleName", form.getRoleName());
+    param.put("remark", form.getRemark());
+    param.put("roleType", form.getRoleType() == null ? null : form.getRoleType().getCode());
+    param.put("offset", (form.getPage() - 1) * form.getPageSize());
+    param.put("limit", form.getPageSize());
+
+    int total = tpRoleDao.countByArgs(param);
+    List<TpRole> tpRoles = tpRoleDao.selectByArgs(param);
+    int totalPages = (total + form.getPageSize() - 1) / form.getPageSize();
+
+    PageNationVO<TpRole> result = new PageNationVO<>();
+    result.setPage(form.getPage());
+    result.setPageSize(form.getPageSize());
+    result.setTotal(total);
+    result.setTotalPages(totalPages);
+    result.setList(tpRoles);
+    return result;
   }
 }

@@ -22,4 +22,8 @@ public interface TpRoleDao {
   public int update(Map<String, Object> param);
 
   public int delete(int id);
+
+  public List<TpRole> selectByArgs(Map<String, Object> param);
+
+  public int countByArgs(Map<String, Object> param);
 }

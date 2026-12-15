@@ -29,7 +29,7 @@ public class ExceptionAdvice {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     // @ResponseBody：把返回的 R 对象序列化为 JSON 写入响应体（类上已有 @RestControllerAdvice，此处属于冗余写法）
     @ResponseBody
-    public R exceptionhandler(Exception e) {
+    public R<Void> exceptionhandler(Exception e) {
         log.error("执行异常", e);
         // 后端自定义的数据校验异常
         if(e instanceof MethodArgumentNotValidException) {

@@ -10,8 +10,8 @@ import lombok.Data;
 /* 
  * 角色表
  */
-// @Data：Lombok 组合注解 = @Getter + @Setter + @ToString + @EqualsAndHashCode +
-// @RequiredArgsConstructor，
+// @Data：Lombok 组合注解 = @Getter + @Setter + @ToString + @EqualsAndHashCode + @RequiredArgsConstructor，
+// @EqualsAndHashCode 的职责就是自动生成 equals 和 hashCode 方法
 // 为实体类生成 getter/setter 等样板代码；MyBatis 映射结果时依赖 setter（也可用构造器映射）
 @Data
 public class TpRole implements Serializable {
