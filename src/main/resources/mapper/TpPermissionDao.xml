@@ -5,33 +5,52 @@
         INSERT INTO tp_permission
         SET
         permission_name = #{permissionName},
-        module_id = #{moduleId},
+        module_name = #{moduleName},
+        module_type = #{moduleType},
+        <if test="parentId!=null">
+            parent_id = #{parentId},
+        </if>
+        <if test="path!=null">
+            path = #{path},
+        </if>
+        <if test="icon!=null">
+            icon = #{icon},
+        </if>
+        <if test="status!=null">
+            status = #{status},
+        </if>
         <if test="remark!=null">
             remark = #{remark},
         </if>
         <if test="creator!=null">
             creator = #{creator},
         </if>
-        action_id = #{actionId}
+        sort=#{sort}
     </insert>
     <select id="select" parameterType="Integer" resultType="TpPermission">
         SELECT * FROM tp_permission WHERE id = #{id} AND is_deleted = 0
     </select>
-    <select id="selectByName" parameterType="String" resultType="TpPermission">
+    <select id="selectByPermissionName" parameterType="String" resultType="TpPermission">
         SELECT * FROM tp_permission WHERE permission_name = #{permissionName} AND is_deleted = 0
     </select>
-     <select id="selectByModuleId" parameterType="Integer" resultType="TpPermission">
-        SELECT * FROM tp_permission WHERE module_id = #{moduleId}
-      </select>
+    <select id="selectByParentId" parameterType="Integer" resultType="TpPermission">
+        SELECT * FROM tp_permission WHERE parent_id = #{parentId} AND is_deleted = 0 ORDER BY sort ASC, id ASC
+    </select>
+    <select id="selectAll" resultType="TpPermission">
+        SELECT * FROM tp_permission WHERE is_deleted = 0 ORDER BY parent_id ASC, sort ASC, id ASC
+    </select>
     <update id="update" parameterType="Map">
         UPDATE tp_permission
     <set>
         <if test="permissionName!=null">permission_name = #{permissionName},</if>
-        <if test="moduleId!=null">module_id = #{moduleId},</if>
-        <if test="actionId!=null">action_id = #{actionId},</if>
+        <if test="moduleName!=null">module_name = #{moduleName},</if>
+        <if test="moduleType!=null">module_type = #{moduleType},</if>
+        <if test="parentId!=null">parent_id = #{parentId},</if>
+        <if test="path!=null">path = #{path},</if>
+        <if test="icon!=null">icon = #{icon},</if>
         <if test="remark!=null">remark = #{remark},</if>
         <if test="status!=null">status = #{status},</if>
-        update_time = NOW()
+        sort = #{sort}
     </set>
     WHERE id = #{id} AND is_deleted = 0
     </update>

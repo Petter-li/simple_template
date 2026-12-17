@@ -17,12 +17,14 @@ public interface TpPermissionDao {
 
   public TpPermission select(int id);
 
-  public List<TpPermission> selectByName(String permissionName);
+  public List<TpPermission> selectByParentId(int parentId);
 
-  public List<TpPermission> selectByModuleId(int moduleId);
+  public List<TpPermission> selectByPermissionName(String permissionName);
 
   public int update(Map<String, Object> param);
 
   public int delete(int id);
+
+  public List<TpPermission> selectAll();
 
 }

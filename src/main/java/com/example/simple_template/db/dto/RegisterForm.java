@@ -1,8 +1,8 @@
 package com.example.simple_template.db.dto;
 
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 // @Data：Lombok 注解，生成 getter/setter/toString 等
@@ -10,7 +10,7 @@ import lombok.Data;
 public class RegisterForm {
 
     @NotBlank(message = "用户名不可为空")
-    @Max(value = 50, message = "用户名长度不能超过50个字符")
+    @Size(max = 50, message = "用户名长度不能超过50个字符")
     private String name;
 
     // @NotBlank：字符串非 null、非空串、非纯空格
