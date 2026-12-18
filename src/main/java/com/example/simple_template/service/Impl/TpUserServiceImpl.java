@@ -1,10 +1,13 @@
 package com.example.simple_template.service.Impl;
 
 import com.example.simple_template.common.util.Methods;
+import com.example.simple_template.common.util.PermissionTreeUtil;
 import com.example.simple_template.db.dao.TpUserDao;
 import com.example.simple_template.db.dto.LoginWithTelForm;
 import com.example.simple_template.db.dto.RegisterForm;
+import com.example.simple_template.db.entity.TpPermission;
 import com.example.simple_template.db.entity.TpUser;
+import com.example.simple_template.db.vo.PermissionTreeVo;
 import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.exception.OwnException;
 import com.example.simple_template.service.TpUserService;
@@ -19,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigInteger;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -123,6 +127,12 @@ public class TpUserServiceImpl implements TpUserService {
         } else {
             throw new OwnException("您的邮件已发送，请查看邮箱");
         }
+    }
+
+    @Override
+    public List<PermissionTreeVo> searchUserPermissionTree(Long userId) {
+        List<TpPermission> tpPermissions = tpUserDao.searchUserCompletedPermissions(userId);
+        return PermissionTreeUtil.buildTree(tpPermissions);
     }
 
 }

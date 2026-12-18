@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
+import com.example.simple_template.common.util.PermissionTreeUtil;
 import com.example.simple_template.db.dao.TpPermissionDao;
 import com.example.simple_template.db.dto.TpPermissionForm;
 import com.example.simple_template.db.entity.TpPermission;
@@ -185,8 +186,8 @@ public class TpPermissionServiceImpl implements TpPermissionService {
      * }).collect(Collectors.toList());
      * return recursionListToTree3(tempLists, 0);
      */
-
-    return recursionListToTree4(lists);
+    return PermissionTreeUtil.buildTree(lists);
+    // return recursionListToTree4(lists);
   }
 
   // 数组转树方案一

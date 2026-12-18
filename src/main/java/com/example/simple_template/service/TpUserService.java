@@ -3,8 +3,10 @@ package com.example.simple_template.service;
 import com.example.simple_template.db.dto.LoginWithTelForm;
 import com.example.simple_template.db.dto.RegisterForm;
 import com.example.simple_template.db.entity.TpUser;
+import com.example.simple_template.db.vo.PermissionTreeVo;
 import com.example.simple_template.db.vo.TpUserVO;
 
+import java.util.List;
 import java.util.Set;
 
 public interface TpUserService {
@@ -14,6 +16,8 @@ public interface TpUserService {
     public Set<String> searchUserPermissions(Long userId);
 
     // public TpUser login(LoginForm form);
+
+    public List<PermissionTreeVo> searchUserPermissionTree(Long userId);
 
     public TpUserVO searchById(Long userId);
 

@@ -11,7 +11,7 @@
  Target Server Version : 80046 (8.0.46)
  File Encoding         : 65001
 
- Date: 03/12/2026 16:09:13
+ Date: 18/12/2026 13:35:25
 */
 
 SET NAMES utf8mb4;
@@ -22,38 +22,25 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ----------------------------
 DROP TABLE IF EXISTS `tp_permission`;
 CREATE TABLE `tp_permission`  (
-  `id` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `permission_name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '权限',
-  `module_id` int UNSIGNED NOT NULL COMMENT '模块ID',
-  `action_id` int UNSIGNED NOT NULL COMMENT '行为ID',
-  `status` tinyint NOT NULL COMMENT '状态',
-  `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
+  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `module_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '模块中文名',
+  `permission_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '权限唯一标识',
+  `module_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'MENU' COMMENT '模块类型：MENU-菜单 BUTTON-按钮',
+  `path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '菜单路径',
+  `parent_id` int(10) UNSIGNED ZEROFILL NOT NULL DEFAULT 0000000000 COMMENT '父级ID，0表示顶级',
+  `sort` int NOT NULL DEFAULT 0 COMMENT '排序',
+  `icon` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '图标',
+  `status` tinyint NOT NULL DEFAULT 1 COMMENT '状态：1-启用 0-禁用',
+  `remark` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
+  `creator` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `is_delete` tinyint NOT NULL DEFAULT 0 COMMENT '是否删除：0-未删除 1-已删除',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `unq_permission`(`permission_name` ASC) USING BTREE,
-  UNIQUE INDEX `unq_complex`(`module_id` ASC, `action_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1111112 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of tp_permission
--- ----------------------------
-INSERT INTO `tp_permission` VALUES (1, 'ROOT', 0, 0);
-INSERT INTO `tp_permission` VALUES (2, 'USER:INSERT', 1, 1);
-INSERT INTO `tp_permission` VALUES (3, 'USER:DELETE', 1, 2);
-INSERT INTO `tp_permission` VALUES (4, 'USER:UPDATE', 1, 3);
-INSERT INTO `tp_permission` VALUES (5, 'USER:SELECT', 1, 4);
-INSERT INTO `tp_permission` VALUES (6, 'EMPLOYEE:INSERT', 2, 1);
-INSERT INTO `tp_permission` VALUES (7, 'EMPLOYEE:DELETE', 2, 2);
-INSERT INTO `tp_permission` VALUES (8, 'EMPLOYEE:UPDATE', 2, 3);
-INSERT INTO `tp_permission` VALUES (9, 'EMPLOYEE:SELECT', 2, 4);
-INSERT INTO `tp_permission` VALUES (10, 'DEPT:INSERT', 3, 1);
-INSERT INTO `tp_permission` VALUES (11, 'DEPT:DELETE', 3, 2);
-INSERT INTO `tp_permission` VALUES (12, 'DEPT:UPDATE', 3, 3);
-INSERT INTO `tp_permission` VALUES (13, 'DEPT:SELECT', 3, 4);
-INSERT INTO `tp_permission` VALUES (14, 'MEETING:INSERT', 4, 1);
-INSERT INTO `tp_permission` VALUES (15, 'MEETING:DELETE', 4, 2);
-INSERT INTO `tp_permission` VALUES (16, 'MEETING:UPDATE', 4, 3);
-INSERT INTO `tp_permission` VALUES (17, 'MEETING:SELECT', 4, 4);
-INSERT INTO `tp_permission` VALUES (18, 'WORKFLOW:APPROVAL', 5, 5);
+  UNIQUE INDEX `uk_permission_name`(`permission_name` ASC) USING BTREE,
+  INDEX `idx_parent_id`(`parent_id` ASC) USING BTREE,
+  INDEX `idx_module_type`(`module_type` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '权限/菜单表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for tp_role
@@ -65,22 +52,14 @@ CREATE TABLE `tp_role`  (
   `permissions` json NOT NULL COMMENT '权限集合',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '备注',
   `role_type` enum('ROOT','MANAGEMENT','STAFF') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'STAFF' COMMENT '角色类型（超管、管理层、普通员工）',
-  `status` tinyint NOT NULL COMMENT '状态',
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   `creator` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建人',
-  `is_delete` tinyint NOT NULL COMMENT '是否删除（0：未删除，1：已删除）',
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '状态',
+  `is_delete` tinyint NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `unq_role_name`(`role_name` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '角色表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of tp_role
--- ----------------------------
-INSERT INTO `tp_role` VALUES (1, '总经理', '[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]', NULL, 'STAFF', '2025-01-26 09:51:24', '2026-12-03 16:02:58', NULL);
-INSERT INTO `tp_role` VALUES (2, '部门经理', '[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]', NULL, 'STAFF', '2025-01-26 09:51:24', '2026-12-03 16:03:02', NULL);
-INSERT INTO `tp_role` VALUES (3, '普通员工', '[2, 3, 4, 5, 6, 7, 8, 9]', NULL, 'STAFF', '2025-01-26 09:51:24', '2026-12-03 16:03:12', NULL);
-INSERT INTO `tp_role` VALUES (6, '超级管理员', '[1]', NULL, 'ADMIN', '2025-01-26 09:51:24', '2026-12-03 16:02:43', NULL);
 
 -- ----------------------------
 -- Table structure for tp_user
@@ -91,7 +70,7 @@ CREATE TABLE `tp_user`  (
   `open_id` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '长期授权字符串',
   `photo` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '头像网址',
   `name` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '姓名',
-  `sex` enum(1,2) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '性别',
+  `sex` enum('1','2') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '性别',
   `tel` char(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '手机号码',
   `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '邮箱',
   `role` json NOT NULL COMMENT '角色',
@@ -106,10 +85,6 @@ CREATE TABLE `tp_user`  (
   INDEX `unq_email`(`email` ASC) USING BTREE,
   INDEX `idx_dept_id`(`dept_id` ASC) USING BTREE,
   INDEX `idx_status`(`status` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of tp_user
--- ----------------------------
+) ENGINE = InnoDB AUTO_INCREMENT = 20 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
 
 SET FOREIGN_KEY_CHECKS = 1;

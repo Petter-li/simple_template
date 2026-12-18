@@ -1,12 +1,16 @@
 package com.example.simple_template.controller;
 
 import com.example.simple_template.common.util.JwtUtil;
+import com.example.simple_template.common.util.Methods;
 import com.example.simple_template.common.util.R;
 import com.example.simple_template.db.dto.LoginWithTelForm;
 import com.example.simple_template.db.dto.RegisterForm;
+import com.example.simple_template.db.vo.PermissionTreeVo;
+import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.service.TpUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +19,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -38,6 +43,9 @@ public class UserController {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    Methods methods;
 
     // 过期时间
     // @Value：把配置项 project.login.expire 的值注入到字段（yml 中的单位为天，代码里按 TimeUnit.DAYS 使用）
@@ -83,5 +91,13 @@ public class UserController {
     public R<Boolean> sendCaptchaApi(@NotBlank(message = "请传入手机号") @RequestParam String tel) {
         tpUserService.makeCaptcha(tel);
         return R.ok(true);
+    }
+
+    @GetMapping("/searchUserPermissionTree")
+    @Operation(summary = "查询用户权限树")
+    public R<List<PermissionTreeVo>> searchUserPermissionTree(HttpServletRequest request) {
+        Long userId = methods.getUserIdByRequest(request);
+        List<PermissionTreeVo> permissionTreeVos = tpUserService.searchUserPermissionTree(userId);
+        return R.ok(permissionTreeVos);
     }
 }

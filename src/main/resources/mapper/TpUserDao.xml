@@ -29,14 +29,38 @@
         SELECT * FROM tp_user WHERE tel = #{tel} AND status = 1
     </select>
     <select id="searchUserPermissions" parameterType="Long" resultType="String">
-    SELECT DISTINCT p.permission_name
-    FROM tp_user u
-             LEFT JOIN tp_role r ON JSON_CONTAINS(u.role, CAST(r.id AS CHAR))
-             JOIN tp_permission p
-                  ON (u.root = 1 OR JSON_CONTAINS(r.permissions, CAST(p.id AS CHAR)))
-    WHERE u.id = #{userId}
-      AND u.status = 1
-    ORDER BY p.id
-</select>
+        SELECT DISTINCT p.permission_name
+        FROM tp_user u
+                LEFT JOIN tp_role r ON JSON_CONTAINS(u.role, CAST(r.id AS CHAR))
+                JOIN tp_permission p
+                    ON (u.root = 1 OR JSON_CONTAINS(r.permissions, CAST(p.id AS CHAR)))
+        WHERE u.id = #{userId}
+        AND u.status = 1
+        AND p.is_deleted = 0
+        ORDER BY p.id
+    </select>
+    <select id="searchUserCompletedPermissions" parameterType="Long" resultType="TpPermission">
+        SELECT DISTINCT p.*
+        FROM tp_user u
+                LEFT JOIN tp_role r ON JSON_CONTAINS(u.role, CAST(r.id AS CHAR))
+                JOIN tp_permission p
+                    ON (u.root = 1 OR JSON_CONTAINS(r.permissions, CAST(p.id AS CHAR)))
+        WHERE u.id = #{userId}
+        AND u.status = 1
+        AND p.is_deleted = 0
+        ORDER BY p.parent_id ASC, p.sort ASC, p.id ASC
+        <!-- 第二种写法从语义上就是“每个 p 只出现一次”，用途更明确，也避免了对整行做 DISTINCT
+        SELECT p.*
+        FROM tp_permission p
+        WHERE p.is_deleted = 0
+        AND EXISTS (
+            SELECT 1 FROM tp_user u
+            LEFT JOIN tp_role r ON JSON_CONTAINS(u.role, CAST(r.id AS CHAR))
+            WHERE u.id = #{userId} AND u.status = 1
+                AND (u.root = 1 OR JSON_CONTAINS(r.permissions, CAST(p.id AS CHAR)))
+        )
+        ORDER BY p.parent_id, p.sort, p.id
+        -->
+    </select>
 
 </mapper>
