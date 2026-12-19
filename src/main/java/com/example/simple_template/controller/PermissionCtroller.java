@@ -18,7 +18,9 @@ import com.example.simple_template.db.entity.TpPermission;
 import com.example.simple_template.db.vo.PermissionTreeVo;
 import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.service.TpPermissionService;
+import com.example.simple_template.service.TpUserService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -35,48 +37,58 @@ public class PermissionCtroller {
   @Autowired
   Methods methods;
 
+  @Autowired
+  TpUserService tpUserService;
+
   @PostMapping("/createPermission")
+  @Operation(summary = "创建权限")
   public R<Void> createPermission(@Valid @RequestBody TpPermissionForm form, HttpServletRequest request) {
-    TpUserVO userVO = methods.getUserInfoByRequest(request);
+    TpUserVO userVO = tpUserService.searchById(methods.getUserIdByRequest(request));
     tpPermissionService.createPermission(form, userVO.getName() + '(' + userVO.getTel() + ')');
     return R.ok();
   }
 
   @GetMapping("/searchByParentId")
-  public R<List<TpPermission>> searchByParentId(@NotBlank(message = "请传入父模块ID") @RequestParam int parentId) {
+  @Operation(summary = "查询父模块下权限")
+  public R<List<TpPermission>> searchByParentId(@RequestParam int parentId) {
     List<TpPermission> permissions = tpPermissionService.searchByParentId(parentId);
     return R.ok(permissions);
   }
 
   @GetMapping("/searchById")
-  public R<TpPermission> searchById(@NotBlank(message = "请传入模块ID") @RequestParam int id) {
+  @Operation(summary = "模块详情")
+  public R<TpPermission> searchById(@RequestParam int id) {
     TpPermission permissions = tpPermissionService.searchById(id);
     return R.ok(permissions);
   }
 
   @PostMapping("/updatePermission")
+  @Operation(summary = "更新权限信息")
   public R<Void> updatePermission(@Validated(TpPermissionForm.Update.class) @RequestBody TpPermissionForm form,
       HttpServletRequest request) {
-    TpUserVO userVO = methods.getUserInfoByRequest(request);
+    TpUserVO userVO = tpUserService.searchById(methods.getUserIdByRequest(request));
     tpPermissionService.updatePermission(form, userVO.getName() + '(' + userVO.getTel() + ')');
     return R.ok();
   }
 
   @GetMapping("/searchAll")
+  @Operation(summary = "查询所有权限")
   public R<List<TpPermission>> searchAll() {
     List<TpPermission> permissions = tpPermissionService.searchAll();
     return R.ok(permissions);
   }
 
   @GetMapping("/selectPermissionTree")
+  @Operation(summary = "查询所有权限树")
   public R<List<PermissionTreeVo>> selectPermissionTree() {
     List<PermissionTreeVo> permissionTreeVos = tpPermissionService.searchPermissionTree();
     return R.ok(permissionTreeVos);
   }
 
   @GetMapping("delete")
-  public R<Void> delete(@NotBlank(message = "请传入权限ID") @RequestParam int id, HttpServletRequest request) {
-    TpUserVO userVO = methods.getUserInfoByRequest(request);
+  @Operation(summary = "删除权限")
+  public R<Void> delete(@RequestParam int id, HttpServletRequest request) {
+    TpUserVO userVO = tpUserService.searchById(methods.getUserIdByRequest(request));
     tpPermissionService.deletePermission(id, userVO.getName() + '(' + userVO.getTel() + ')');
     return R.ok();
   }

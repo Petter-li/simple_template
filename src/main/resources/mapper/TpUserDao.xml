@@ -22,6 +22,17 @@
         root = #{root},
         status = #{status}
     </insert>
+    <update id="update" parameterType="com.example.simple_template.db.dto.UpdateUserForm">
+        UPDATE tp_user
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="tel != null">tel = #{tel},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sex != null">sex = #{sex},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
     <select id="select" parameterType="Long" resultType="TpUser">
         SELECT * FROM tp_user WHERE id = #{id} AND status = 1
     </select>
@@ -37,7 +48,7 @@
         WHERE u.id = #{userId}
         AND u.status = 1
         AND p.is_deleted = 0
-        ORDER BY p.id
+        ORDER BY p.permission_name
     </select>
     <select id="searchUserCompletedPermissions" parameterType="Long" resultType="TpPermission">
         SELECT DISTINCT p.*
@@ -61,6 +72,21 @@
         )
         ORDER BY p.parent_id, p.sort, p.id
         -->
+    </select>
+
+    <select id="selectByArgs" parameterType="Map" resultType="com.example.simple_template.db.vo.TpUserVO">
+    SELECT id, open_id, nickname, photo, name, sex, tel, email, role, root, dept_id, status FROM tp_user WHERE is_deleted = 0
+    <if test="name!=null">AND name LIKE CONCAT('%', #{name}, '%')</if>
+    <if test="tel!=null">AND tel LIKE CONCAT('%', #{tel}, '%')</if>
+    ORDER BY create_time DESC
+    <if test="limit !=null and offset !=null">
+    LIMIT #{limit} OFFSET #{offset}
+    </if>
+    </select>
+    <select id="countByArgs" parameterType="Map" resultType="int">
+    SELECT COUNT(*) FROM tp_user WHERE is_deleted = 0
+    <if test="name!=null">AND name LIKE CONCAT('%', #{name}, '%')</if>
+    <if test="tel!=null">AND tel LIKE CONCAT('%', #{tel}, '%')</if>
     </select>
 
 </mapper>

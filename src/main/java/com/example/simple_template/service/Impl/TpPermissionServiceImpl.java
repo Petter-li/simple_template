@@ -41,7 +41,15 @@ public class TpPermissionServiceImpl implements TpPermissionService {
       throw new OwnException("权限标识已存在");
     }
     Map<String, Object> param = new HashMap<>();
-    BeanUtils.copyProperties(permission, param);
+    // BeanUtils.copyProperties(permission, param);
+    param.put("permissionName", permission.getPermissionName());
+    param.put("moduleName", permission.getModuleName());
+    param.put("moduleType", permission.getModuleType());
+    param.put("parentId", permission.getParentId());
+    param.put("path", permission.getPath());
+    param.put("icon", permission.getIcon());
+    param.put("remark", permission.getRemark());
+    param.put("status", permission.getStatus());
     if (permission.getSort() == null) {
       List<TpPermission> siblingPermissions = tpPermissionDao
           .selectByParentId(permission.getParentId() != null ? permission.getParentId() : 0);
@@ -78,7 +86,7 @@ public class TpPermissionServiceImpl implements TpPermissionService {
   @Override
   public void updatePermission(TpPermissionForm permission, String currentUser) {
     List<TpPermission> exists = tpPermissionDao.selectByPermissionName(permission.getPermissionName());
-    TpPermission currentPermission = null;
+    TpPermission currentPermission = tpPermissionDao.select(permission.getId());
     for (TpPermission tpPermission : exists) {
       /*
        * Java 的规则是：== / != 只有在至少一侧是基本类型时，才会触发拆箱、按数值比较；两侧都是包装类型时，比的是对象引用，不拆箱。
@@ -93,15 +101,21 @@ public class TpPermissionServiceImpl implements TpPermissionService {
           && !tpPermission.getId().equals(permission.getId())) {
         throw new OwnException("该权限标识已存在");
       }
-      if (Objects.equals(tpPermission.getId(), permission.getId())) {
-        currentPermission = tpPermission;
-      }
     }
     if (currentPermission == null) {
       throw new OwnException("权限不存在");
     }
     Map<String, Object> param = new HashMap<>();
-    BeanUtils.copyProperties(permission, param);
+    // BeanUtils.copyProperties(permission, param);
+    param.put("id", permission.getId());
+    param.put("permissionName", permission.getPermissionName());
+    param.put("moduleName", permission.getModuleName());
+    param.put("moduleType", permission.getModuleType());
+    param.put("parentId", permission.getParentId());
+    param.put("path", permission.getPath());
+    param.put("icon", permission.getIcon());
+    param.put("remark", permission.getRemark());
+    param.put("status", permission.getStatus());
     if (permission.getSort() == null) {
       List<TpPermission> siblingPermissions = tpPermissionDao
           .selectByParentId(permission.getParentId() != null ? permission.getParentId() : 0);

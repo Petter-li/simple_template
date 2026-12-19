@@ -5,6 +5,11 @@ import com.example.simple_template.common.util.Methods;
 import com.example.simple_template.common.util.R;
 import com.example.simple_template.db.dto.LoginWithTelForm;
 import com.example.simple_template.db.dto.RegisterForm;
+import com.example.simple_template.db.dto.TpRoleSearchForm;
+import com.example.simple_template.db.dto.TpUserSearchForm;
+import com.example.simple_template.db.dto.UpdateUserForm;
+import com.example.simple_template.db.entity.TpRole;
+import com.example.simple_template.db.vo.PageNationVO;
 import com.example.simple_template.db.vo.PermissionTreeVo;
 import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.service.TpUserService;
@@ -99,5 +104,19 @@ public class UserController {
         Long userId = methods.getUserIdByRequest(request);
         List<PermissionTreeVo> permissionTreeVos = tpUserService.searchUserPermissionTree(userId);
         return R.ok(permissionTreeVos);
+    }
+
+    @PostMapping("/updateUser")
+    @Operation(summary = "更新用户信息")
+    public R<Void> updateUser(@Valid @RequestBody UpdateUserForm form, HttpServletRequest request) {
+        tpUserService.updateUser(form, request);
+        return R.ok();
+    }
+
+    @PostMapping("/searchUserList")
+    @Operation(summary = "查询用户列表")
+    public R<PageNationVO<TpUserVO>> searchRole(@Valid @RequestBody TpUserSearchForm form) {
+        PageNationVO<TpUserVO> data = tpUserService.searchUserList(form);
+        return R.ok(data);
     }
 }

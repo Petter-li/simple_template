@@ -19,12 +19,13 @@ public class TpRoleForm {
   @NotBlank(message = "角色名称不可为空")
   private String roleName;
 
+  @Schema(description = "权限id数组，字符串格式", example = "[1,2,3]")
   private String permissions;
 
   private String remark;
 
   @NotNull(message = "角色类型不可为空")
-  @Schema(description = "角色类型", example = "STAFF", allowableValues = { "ROOT", "MANAGEMENT", "STAFF" })
+  @Schema(description = "角色类型", example = "STAFF")
   private UserRoleTypeEnum roleType;
 
   private int status;

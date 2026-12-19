@@ -49,7 +49,7 @@ public class TpPermission implements Serializable {
   private Date updateTime;
 
   // 是否删除
-  private Byte isDelete;
+  private Byte isDeleted;
 
   private static final long serialVersionUID = 1L;
 }

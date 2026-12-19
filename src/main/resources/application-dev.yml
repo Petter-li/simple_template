@@ -46,10 +46,14 @@ template:
   jwt:
     expire: 5 # in days
     cacheExpire: 10 # in days
+    # 仅 dev 使用的固定签名密钥（HS512 至少 64 字节）；pro 不配置此项，保持每次重启随机生成
+    secret: dev-simple-template-jwt-secret-key-please-change-me-2026-0123456789
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: com.example.simple_template.db.entity
+  # 扫描自定义 TypeHandler（如 UserSexEnumTypeHandler），自动注册到 MyBatis
+  type-handlers-package: com.example.simple_template.handler
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     map-underscore-to-camel-case: true

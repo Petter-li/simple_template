@@ -39,6 +39,7 @@ public class TpUser implements Serializable {
 
     private String email;
 
+    // 字符传数组，值为role表的id;
     private String role;
 
     private Boolean root;
@@ -48,6 +49,8 @@ public class TpUser implements Serializable {
     private Byte status;
 
     private Date createTime;
+
+    private Byte isDeleted;
 
     // serialVersionUID：序列化版本号。反序列化时与字节流中的版本号比对，
     // 不一致会抛 InvalidClassException。显式声明可避免类结构变化（增删字段/方法）后

@@ -40,6 +40,8 @@ public class TpRoleServiceImpl implements TpRoleService {
     param.put("permissions", role.getPermissions());
     param.put("remark", role.getRemark());
     param.put("roleType", role.getRoleType().getCode());
+    param.put("status", role.getStatus());
+    param.put("creator", currentUser);
     try {
       int rows = tpRoleDao.insert(param);
       if (rows == 0) {
@@ -75,7 +77,7 @@ public class TpRoleServiceImpl implements TpRoleService {
         throw new OwnException("角色名称已存在");
       }
     }
-    Map<String, Object> param = new HashMap<>();
+    TpRoleForm param = new TpRoleForm();
     BeanUtils.copyProperties(role, param);
     try {
       int rows = tpRoleDao.update(param);

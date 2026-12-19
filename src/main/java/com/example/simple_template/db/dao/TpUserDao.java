@@ -1,7 +1,10 @@
 package com.example.simple_template.db.dao;
 
+import com.example.simple_template.db.dto.UpdateUserForm;
 import com.example.simple_template.db.entity.TpPermission;
 import com.example.simple_template.db.entity.TpUser;
+import com.example.simple_template.db.vo.TpUserVO;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -23,5 +26,11 @@ public interface TpUserDao {
     public Set<String> searchUserPermissions(Long userId);
 
     public List<TpPermission> searchUserCompletedPermissions(Long userId);
+
+    public int update(UpdateUserForm userForm);
+
+    public List<TpUserVO> selectByArgs(Map<String, Object> param);
+
+    public int countByArgs(Map<String, Object> param);
 
 }

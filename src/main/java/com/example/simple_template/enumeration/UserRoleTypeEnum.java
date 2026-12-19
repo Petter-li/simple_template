@@ -12,7 +12,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 @AllArgsConstructor
 public enum UserRoleTypeEnum {
 
-  ROOT("ROOT", "管理员"),
+  ROOT("ROOT", "超级管理员"),
   MANAGEMENT("MANAGEMENT", "管理员"),
   STAFF("STAFF", "员工");
 

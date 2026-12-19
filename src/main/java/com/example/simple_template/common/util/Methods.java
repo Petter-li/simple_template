@@ -1,12 +1,10 @@
 package com.example.simple_template.common.util;
 
-import cn.hutool.core.util.StrUtil;
-
-import com.example.simple_template.db.vo.TpUserVO;
 import com.example.simple_template.exception.OwnException;
-import com.example.simple_template.service.TpUserService;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,34 +14,22 @@ import java.util.Random;
 @Component
 public class Methods {
 
-    // @Autowired：按类型从 IOC 容器中查找 JwtUtil 并注入到该字段（字段注入；
-    // 更推荐构造器注入，例如配合 @RequiredArgsConstructor 使用 final 字段）
-    @Autowired
-    private JwtUtil jwtUtil;
-
-    @Autowired
-    private TpUserService tpUserService;
-
     /**
-     * 根据请求中的token获取用的userId
+     * 获取当前登录用户的 userId
+     * userId 已由 TokenAuthenticationFilter 校验 token 后放入 SecurityContext，
+     * 这里直接取，避免重复解析 token
      * 
      * @param request
      * @return
      */
     public Long getUserIdByRequest(HttpServletRequest request) {
-        String token = request.getHeader("token");
-        if (StrUtil.isBlank(token)) {
-            token = request.getParameter("token");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
+            return null;
         }
-        return jwtUtil.getUserId(token);
-    }
-
-    /*
-     * 更具请求中的token获取用户信息
-     */
-    public TpUserVO getUserInfoByRequest(HttpServletRequest request) {
-        Long userId = this.getUserIdByRequest(request);
-        return tpUserService.searchById(userId);
+        return Long.parseLong(authentication.getName());
     }
 
     /**

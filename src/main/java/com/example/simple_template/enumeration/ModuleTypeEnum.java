@@ -13,7 +13,8 @@ import lombok.Getter;
 public enum ModuleTypeEnum {
 
   MENU("MENU", "菜单"),
-  BUTTON("BUTTON", "按钮");
+  BUTTON("BUTTON", "按钮"),
+  OPERATION("OPERATION", "操作");
 
   private final String code;
   private final String desc;
@@ -33,6 +34,6 @@ public enum ModuleTypeEnum {
     return Arrays.stream(values())
         .filter(e -> e.code.equals(code))
         .findFirst()
-        .orElseThrow(() -> new IllegalArgumentException("未知的角色类型: " + code));
+        .orElseThrow(() -> new IllegalArgumentException("未知的模块类型: " + code));
   }
 }

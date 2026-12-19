@@ -23,11 +23,12 @@
     <select id="selectByName" parameterType="String" resultType="TpRole">
         SELECT * FROM tp_role WHERE role_name = #{roleName} AND is_deleted = 0
     </select>
-    <update id="update" parameterType="Map">
+    <update id="update" parameterType="com.example.simple_template.db.dto.TpRoleForm">
         UPDATE tp_role
     <set>
         <if test="roleName!=null">role_name = #{roleName},</if>
         <if test="permissions!=null">permissions = #{permissions},</if>
+        <if test="roleType!=null">role_type = #{roleType},</if>
         <if test="remark!=null">remark = #{remark},</if>
         <if test="status!=null">status = #{status},</if>
         update_time = NOW()

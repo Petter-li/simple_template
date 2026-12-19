@@ -19,6 +19,7 @@ public class TpRole implements Serializable {
 
   private String roleName;
 
+  // 权限字符串数组，值为TpPermission表的id
   private String permissions;
 
   private String remark;
@@ -33,7 +34,7 @@ public class TpRole implements Serializable {
 
   private Byte status;
 
-  private Byte isDelete;
+  private Byte isDeleted;
 
   private static final long serialVersionUID = 1L;
 }
